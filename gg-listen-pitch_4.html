@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GG Listen — Strategy Pitch</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300&family=DM+Mono&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink: #1C1C1E;
+  --ink2: #48484A;
+  --ink3: #8E8E93;
+  --bg: #F5F3EE;
+  --bg2: #ECEAE3;
+  --surface: #FFFFFF;
+  --teal: #00796B;
+  --teal-l: #E0F2F1;
+  --teal-b: #B2DFDB;
+  --amber: #E65100;
+  --amber-l: #FFF3E0;
+  --red: #B71C1C;
+  --red-l: #FFEBEE;
+  --green: #1B5E20;
+  --green-l: #E8F5E9;
+  --border: rgba(0,0,0,0.08);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--ink);}
+
+/* NAV */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:100;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 48px;height:68px;
+  background:rgba(245,243,238,0.92);
+  backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+}
+.nav-logo-text{font-family:'DM Serif Display',serif;font-size:18px;letter-spacing:-.02em;color:var(--ink);}
+.nav-logo-text span{font-family:'DM Sans',sans-serif;font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3);display:block;margin-top:-2px;}
+.nav-links{display:flex;gap:4px;}
+.nav-links a{font-size:13px;color:var(--ink2);text-decoration:none;padding:7px 16px;border-radius:8px;transition:all .2s;font-weight:500;}
+.nav-links a:hover{background:var(--bg2);color:var(--ink);}
+.nav-cta{
+  background:var(--ink);color:white;font-size:13px;font-weight:600;
+  padding:9px 20px;border-radius:8px;border:none;cursor:pointer;
+  text-decoration:none;transition:all .2s;letter-spacing:-.01em;
+}
+.nav-cta:hover{background:var(--teal);}
+
+main{max-width:900px;margin:0 auto;padding:110px 40px 80px;}
+
+/* HERO */
+.hero{text-align:center;margin-bottom:80px;}
+.hero-eyebrow{
+  display:inline-flex;align-items:center;gap:10px;
+  font-size:11px;font-weight:600;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--teal);margin-bottom:28px;
+}
+.hero-eyebrow::before,.hero-eyebrow::after{content:'';width:40px;height:1px;background:var(--teal);opacity:.4;display:block;}
+.hero-logo{display:none;}
+h1{
+  font-family:'DM Serif Display',serif;
+  font-size:clamp(36px,5vw,60px);
+  line-height:1.06;letter-spacing:-.03em;
+  color:var(--ink);margin-bottom:20px;
+}
+h1 em{font-style:italic;color:var(--teal);}
+.hero-sub{
+  font-size:17px;color:var(--ink2);max-width:540px;
+  margin:0 auto 40px;line-height:1.75;font-weight:300;
+}
+.cta-row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;}
+.btn-primary{
+  display:inline-flex;align-items:center;gap:8px;
+  background:var(--ink);color:white;
+  font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;
+  padding:14px 28px;border-radius:10px;border:none;cursor:pointer;
+  text-decoration:none;transition:all .2s;letter-spacing:-.01em;
+}
+.btn-primary:hover{background:var(--teal);transform:translateY(-1px);}
+.btn-secondary{
+  display:inline-flex;align-items:center;gap:8px;
+  background:transparent;color:var(--ink2);
+  font-family:'DM Sans',sans-serif;font-size:14px;font-weight:500;
+  padding:14px 28px;border-radius:10px;border:1.5px solid var(--border);
+  cursor:pointer;text-decoration:none;transition:all .2s;
+}
+.btn-secondary:hover{border-color:var(--ink2);color:var(--ink);}
+
+/* TRUTH BAR */
+.truth-bar{
+  display:grid;grid-template-columns:repeat(4,1fr);
+  border:1px solid var(--border);border-radius:16px;
+  overflow:hidden;margin-bottom:80px;background:var(--surface);
+}
+.truth-cell{
+  padding:28px 24px;border-right:1px solid var(--border);
+  transition:background .2s;
+}
+.truth-cell:last-child{border-right:none;}
+.truth-cell:hover{background:var(--bg);}
+.truth-num{
+  font-family:'DM Serif Display',serif;font-size:38px;
+  letter-spacing:-.04em;color:var(--ink);margin-bottom:4px;
+}
+.truth-num.t{color:var(--teal);}
+.truth-num.a{color:var(--amber);}
+.truth-num.r{color:var(--red);}
+.truth-lbl{font-size:12px;color:var(--ink3);font-weight:500;}
+.truth-note{font-size:11px;color:var(--ink3);margin-top:3px;font-style:italic;}
+
+/* SECTION */
+.section{margin-bottom:72px;}
+.section-eyebrow{
+  display:flex;align-items:center;gap:10px;margin-bottom:28px;
+}
+.tag{
+  font-size:10px;font-weight:700;letter-spacing:.12em;
+  text-transform:uppercase;padding:4px 12px;border-radius:6px;
+}
+.tag-teal{background:var(--teal-l);color:var(--teal);}
+.tag-amber{background:var(--amber-l);color:var(--amber);}
+.tag-red{background:var(--red-l);color:var(--red);}
+.tag-green{background:var(--green-l);color:var(--green);}
+h2{
+  font-family:'DM Serif Display',serif;
+  font-size:32px;letter-spacing:-.025em;color:var(--ink);
+}
+
+/* QA CARDS */
+.qa-grid{display:flex;flex-direction:column;gap:12px;}
+.qa-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:14px;overflow:hidden;
+}
+.qa-head{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:18px 22px;cursor:pointer;user-select:none;
+  transition:background .15s;
+}
+.qa-head:hover{background:var(--bg);}
+.qa-q{font-size:14px;font-weight:600;color:var(--ink);line-height:1.4;flex:1;}
+.qa-status{
+  font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+  padding:3px 10px;border-radius:99px;flex-shrink:0;margin-left:12px;
+}
+.status-answered{background:var(--green-l);color:var(--green);}
+.status-open{background:var(--amber-l);color:var(--amber);}
+.qa-chevron{
+  width:20px;height:20px;color:var(--ink3);margin-left:10px;flex-shrink:0;
+  transition:transform .25s;
+}
+.qa-card.open .qa-chevron{transform:rotate(180deg);}
+.qa-body{
+  max-height:0;overflow:hidden;
+  transition:max-height .35s cubic-bezier(0.4,0,0.2,1);
+}
+.qa-card.open .qa-body{max-height:400px;}
+.qa-inner{
+  padding:0 22px 20px;
+  border-top:1px solid var(--border);
+  padding-top:16px;
+}
+.qa-inner p{font-size:13px;color:var(--ink2);line-height:1.7;font-weight:300;}
+.qa-inner ul{margin-top:10px;padding-left:18px;display:flex;flex-direction:column;gap:6px;}
+.qa-inner li{font-size:13px;color:var(--ink2);line-height:1.6;font-weight:300;}
+.qa-open-note{
+  margin-top:12px;padding:12px 14px;
+  background:var(--amber-l);border-radius:8px;border-left:3px solid var(--amber);
+  font-size:12px;color:var(--amber);line-height:1.55;font-weight:500;
+}
+
+/* ACCESS MECHANISM */
+.access-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.access-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:14px;padding:22px;
+}
+.access-step{
+  font-family:'DM Mono',monospace;font-size:11px;
+  color:var(--teal);letter-spacing:.06em;margin-bottom:10px;
+}
+.access-title{font-size:14px;font-weight:600;color:var(--ink);margin-bottom:6px;}
+.access-desc{font-size:12px;color:var(--ink2);line-height:1.65;font-weight:300;}
+.access-best{
+  grid-column:1/-1;
+  background:linear-gradient(135deg,var(--teal-l),var(--teal-b));
+  border:1px solid var(--teal-b);border-radius:14px;padding:22px;
+}
+.access-best-label{
+  font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--teal);margin-bottom:8px;
+}
+.access-best-title{font-size:16px;font-weight:600;color:var(--ink);margin-bottom:8px;}
+.access-best-desc{font-size:13px;color:var(--ink2);line-height:1.7;font-weight:300;}
+.access-flow{
+  display:flex;align-items:center;gap:0;margin-top:16px;flex-wrap:wrap;gap:8px;
+}
+.flow-step{
+  background:white;border:1px solid var(--teal-b);border-radius:8px;
+  padding:8px 14px;font-size:12px;font-weight:500;color:var(--teal);
+}
+.flow-arrow{font-size:14px;color:var(--teal);opacity:.5;}
+
+/* COST TABLE */
+.cost-table{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:14px;overflow:hidden;
+}
+.cost-row{
+  display:flex;align-items:center;padding:16px 22px;
+  border-bottom:1px solid var(--border);gap:16px;
+}
+.cost-row:last-child{border-bottom:none;}
+.cost-row.total{background:var(--bg);}
+.cost-phase{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3);width:80px;flex-shrink:0;}
+.cost-item{flex:1;font-size:13px;font-weight:500;color:var(--ink);}
+.cost-detail{font-size:11px;color:var(--ink3);margin-top:2px;font-weight:400;}
+.cost-val{font-family:'DM Mono',monospace;font-size:14px;font-weight:700;color:var(--ink);text-align:right;white-space:nowrap;}
+.cost-val.teal{color:var(--teal);}
+
+/* WORTH VERDICT */
+.verdict{
+  background:var(--ink);border-radius:20px;padding:40px;
+  text-align:center;margin-top:32px;
+}
+.verdict h3{
+  font-family:'DM Serif Display',serif;font-size:28px;
+  color:white;letter-spacing:-.025em;margin-bottom:12px;
+}
+.verdict p{font-size:15px;color:rgba(255,255,255,.6);max-width:500px;margin:0 auto;line-height:1.7;font-weight:300;}
+.verdict-badge{
+  display:inline-block;margin-top:20px;
+  font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--teal);background:rgba(0,121,107,.15);
+  border:1px solid rgba(0,121,107,.3);padding:6px 18px;border-radius:99px;
+}
+
+/* DEMO CTA */
+.demo-cta{
+  text-align:center;margin-top:80px;padding:64px 40px;
+  background:var(--surface);border:1px solid var(--border);border-radius:24px;
+  position:relative;overflow:hidden;
+}
+.demo-cta::before{
+  content:'';position:absolute;top:0;left:50%;transform:translateX(-50%);
+  width:200px;height:2px;
+  background:linear-gradient(90deg,transparent,var(--teal),transparent);
+}
+.demo-cta h2{font-size:36px;margin-bottom:14px;}
+.demo-cta p{font-size:15px;color:var(--ink2);max-width:440px;margin:0 auto 32px;line-height:1.75;font-weight:300;}
+
+@media(max-width:700px){
+  nav{padding:0 20px;}
+  .nav-links{display:none;}
+  main{padding:90px 20px 60px;}
+  .truth-bar{grid-template-columns:1fr 1fr;}
+  .truth-cell{border-bottom:1px solid var(--border);}
+  .access-grid{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo"><div class="nav-logo-text">greater<span>GOODS</span></div></div>
+  <div class="nav-links">
+    <a href="#why">Why it works</a>
+    <a href="#cost">Cost</a>
+    <a href="#access">Access model</a>
+    <a href="#open">Open questions</a>
+  </div>
+  <a href="gg-listen-app.html" class="nav-cta">See the demo →</a>
+</nav>
+
+<main>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-eyebrow">Leadership Brief · 2026</div>
+    
+    <h1>GG Listen —<br>the app that comes<br><em>with</em> the stethoscope</h1>
+    <p class="hero-sub">A free auscultation training app bundled with every Greater Goods stethoscope. One move that converts budget-conscious students into brand loyalists — and gives us something no generic competitor has.</p>
+    <div class="cta-row">
+      <a href="gg-listen-app.html" class="btn-primary">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        Launch live demo
+      </a>
+      <a href="#why" class="btn-secondary">Read the case</a>
+    </div>
+  </section>
+
+  <!-- TRUTH BAR -->
+  <div class="truth-bar">
+    <div class="truth-cell">
+      <div class="truth-num t">100K+</div>
+      <div class="truth-lbl">Littmann Learning installs</div>
+      <div class="truth-note">Demand is proven. Market exists.</div>
+    </div>
+    <div class="truth-cell">
+      <div class="truth-num a">$0</div>
+      <div class="truth-lbl">Cost to our buyers</div>
+      <div class="truth-note">Littmann paywalled theirs. We won't.</div>
+    </div>
+    <div class="truth-cell">
+      <div class="truth-num">3,200+</div>
+      <div class="truth-lbl">US nursing programs</div>
+      <div class="truth-note">Institutional licensing opportunity.</div>
+    </div>
+    <div class="truth-cell">
+      <div class="truth-num r">$150+</div>
+      <div class="truth-lbl">Littmann entry price</div>
+      <div class="truth-note">We're $44.99. Same learning outcome.</div>
+    </div>
+  </div>
+
+  <!-- WHY IT WILL WORK -->
+  <section class="section" id="why">
+    <div class="section-eyebrow">
+      <span class="tag tag-teal">The case</span>
+      <h2>Why this will work</h2>
+    </div>
+    <div class="qa-grid">
+
+      <div class="qa-card" onclick="toggleQA(this)">
+        <div class="qa-head">
+          <div class="qa-q">Demand is already proven at 100K+ downloads — without us</div>
+          <span class="qa-status status-answered">Answered</span>
+          <svg class="qa-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+        <div class="qa-body"><div class="qa-inner">
+          <p>Littmann Learning (powered by eMurmur) has 100K+ installs on Google Play alone, with strong App Store ratings. Nursing students and early-career clinicians are actively seeking this kind of app. We don't need to create the market — it already exists. We just need to serve it better, at a price point that makes sense for our buyers.</p>
+        </div></div>
+      </div>
+
+      <div class="qa-card" onclick="toggleQA(this)">
+        <div class="qa-head">
+          <div class="qa-q">Littmann burned trust by paywalling — we capitalise on that gap</div>
+          <span class="qa-status status-answered">Answered</span>
+          <svg class="qa-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+        <div class="qa-body"><div class="qa-inner">
+          <p>Littmann users who paid $150–350 for a stethoscope were enraged when the app they expected to be free was moved behind a subscription paywall. Google Play reviews say things like "paid enough for a Littmann — now you want to charge for modules?" and "uninstalling." That anger is a purchasing signal. Our promise is the opposite: buy our $44.99 stethoscope and get the full training app free, always.</p>
+        </div></div>
+      </div>
+
+      <div class="qa-card" onclick="toggleQA(this)">
+        <div class="qa-head">
+          <div class="qa-q">The app differentiates our Amazon listing immediately</div>
+          <span class="qa-status status-answered">Answered</span>
+          <svg class="qa-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+        <div class="qa-body"><div class="qa-inner">
+          <p>No stethoscope competitor at our price point bundles a training app. "Free auscultation training app included" in bullet #1 of the 0620 listing is a visible, concrete reason to choose GG over a generic alternative. It also solves the CRM problem — app signup gives us a legitimate post-purchase email relationship with Amazon customers, something almost no Amazon seller can achieve.</p>
+        </div></div>
+      </div>
+
+      <div class="qa-card" onclick="toggleQA(this)">
+        <div class="qa-head">
+          <div class="qa-q">The 0620 + sphygmomanometer bundle becomes a complete training kit</div>
+          <span class="qa-status status-answered">Answered</span>
+          <svg class="qa-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+        <div class="qa-body"><div class="qa-inner">
+          <p>The 0737 sphygmomanometer is already designed to pair with the 0620. A BP assessment module in the app — walking students through Korotkoff sounds and cuff technique — makes the stethoscope + sphygmo a complete clinical training kit. Students who train with both buy both. The app becomes the bridge between two existing SKUs.</p>
+          <ul>
+            <li>0620 stethoscope: $44.99</li>
+            <li>0737 sphygmomanometer: $44.99</li>
+            <li>Total kit: $89.98 — vs $270+ for the Littmann equivalent</li>
+          </ul>
+        </div></div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- COST -->
+  <section class="section" id="cost">
+    <div class="section-eyebrow">
+      <span class="tag tag-amber">Investment</span>
+      <h2>What it costs to build</h2>
+    </div>
+
+    <div class="cost-table">
+      <div class="cost-row">
+        <div class="cost-phase">Phase 1</div>
+        <div class="cost-item">
+          <div>Content validation</div>
+          <div class="cost-detail">Free PDF sound guide + YouTube playlist linked from stethoscope listings. Measures demand before any dev commitment.</div>
+        </div>
+        <div class="cost-val teal">~$500</div>
+      </div>
+      <div class="cost-row">
+        <div class="cost-phase">Phase 2</div>
+        <div class="cost-item">
+          <div>App development</div>
+          <div class="cost-detail">Handled by our in-house tech team. iOS-first, then Android. No external dev cost.</div>
+        </div>
+        <div class="cost-val teal">$0 external</div>
+      </div>
+      <div class="cost-row">
+        <div class="cost-phase">Phase 2</div>
+        <div class="cost-item">
+          <div>Clinical sound validation</div>
+          <div class="cost-detail">One RN educator or cardiologist to review and sign off all audio content. Non-negotiable for credibility and App Store listing quality signals.</div>
+        </div>
+        <div class="cost-val">$2,000–3,000</div>
+      </div>
+      <div class="cost-row">
+        <div class="cost-phase">Phase 2</div>
+        <div class="cost-item">
+          <div>Licensed clinical audio library</div>
+          <div class="cost-detail">Commercially licensed heart and lung sound recordings — avoids the IRB/patient consent complexity of recording real patients from scratch.</div>
+        </div>
+        <div class="cost-val">$2,000–4,000</div>
+      </div>
+      <div class="cost-row">
+        <div class="cost-phase">Ongoing</div>
+        <div class="cost-item">
+          <div>App store fees + hosting</div>
+          <div class="cost-detail">Apple Developer Program ($99/yr), Google Play ($25 one-time), lightweight backend for unlock verification.</div>
+        </div>
+        <div class="cost-val">~$500/yr</div>
+      </div>
+      <div class="cost-row total">
+        <div class="cost-phase"></div>
+        <div class="cost-item">
+          <div style="font-weight:600;">Total external spend to launch</div>
+          <div class="cost-detail">In-house build means development cost is internal time only. All external cash outlay:</div>
+        </div>
+        <div class="cost-val teal" style="font-size:20px;">$5k–8k</div>
+      </div>
+    </div>
+
+    <div class="verdict">
+      <h3>Is it worth it?</h3>
+      <p>Our stethoscope line generates <strong style="color:white;">$153,666 in annual profit</strong>. A $5–8k external investment to build an app that meaningfully grows that number — through better listing conversion, the sphygmo cross-sell, and eventual institutional revenue — is a very defensible spend. The current profit is the baseline. The app is the lever.</p>
+      <div class="verdict-badge">ROAS upside: crack market share → profit multiplies. App cost is a rounding error.</div>
+    </div>
+  </section>
+
+  <!-- LICENCES -->
+  <section class="section" id="open">
+    <div class="section-eyebrow">
+      <span class="tag tag-teal">Compliance</span>
+      <h2>Licences &amp; approvals needed</h2>
+    </div>
+    <div class="qa-grid">
+
+      <div class="qa-card" onclick="toggleQA(this)">
+        <div class="qa-head">
+          <div class="qa-q">Does the app require FDA clearance?</div>
+          <span class="qa-status status-answered">Answered</span>
+          <svg class="qa-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+        <div class="qa-body"><div class="qa-inner">
+          <p>No, as long as the app is positioned purely as an educational and training tool — not a diagnostic tool. We must include a clear disclaimer on every screen: "For educational purposes only. Not a medical device. Not intended for clinical diagnosis." This is the same approach Littmann Learning uses. Our pulse oximeter (0680) already carries a "Not A Medical Device" disclaimer — we apply the same logic here. Avoid language like "detect," "diagnose," or "clinical decision support."</p>
+        </div></div>
+      </div>
+
+      <div class="qa-card" onclick="toggleQA(this)">
+        <div class="qa-head">
+          <div class="qa-q">Who validates the clinical audio content?</div>
+          <span class="qa-status status-answered">Answered</span>
+          <svg class="qa-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+        <div class="qa-body"><div class="qa-inner">
+          <p>We need one clinical advisor — ideally a registered nurse educator or cardiologist — to review all audio content and confirm it is clinically accurate before publication. This person becomes our named "Content Reviewed by [credential]" on the app store listing, which materially increases trust with nursing students. Budget: $2,000–5,000 as a one-time consulting fee. This is non-negotiable — without it, we have no clinical credibility.</p>
+          <ul>
+            <li>Option A: Commission a local university nursing department advisor</li>
+            <li>Option B: Use a telehealth clinical consultant platform (e.g. Expert Institute)</li>
+            <li>Option C: Partner with a nursing school — they validate content, we give them free institutional access</li>
+          </ul>
+        </div></div>
+      </div>
+
+      <div class="qa-card" onclick="toggleQA(this)">
+        <div class="qa-head">
+          <div class="qa-q">Do we need any app store permissions or medical category approvals?</div>
+          <span class="qa-status status-answered">Answered</span>
+          <svg class="qa-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+        <div class="qa-body"><div class="qa-inner">
+          <p>Apple and Google both categorise this type of app under "Medical" or "Education" — no special approval is needed beyond standard App Store review. The key is that our app listing must not claim diagnostic capability. Littmann Learning is listed in the Medical category on both stores with no special permissions — we follow the same template. Standard review timeline: 1–7 days on Apple, 1–3 days on Google.</p>
+        </div></div>
+      </div>
+
+      <div class="qa-card" onclick="toggleQA(this)">
+        <div class="qa-head">
+          <div class="qa-q">What privacy regulations apply (HIPAA, GDPR)?</div>
+          <span class="qa-status status-open">Open question</span>
+          <svg class="qa-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+        <div class="qa-body"><div class="qa-inner">
+          <p>Because the app is educational and does not collect or process patient health data, HIPAA likely does not apply. However, we do collect user progress data and email addresses. GDPR applies to any EU users.</p>
+          <div class="qa-open-note">Open question: Legal team to confirm HIPAA applicability and review our data collection model before launch. Estimated legal review cost: $1,000–2,000.</div>
+        </div></div>
+      </div>
+
+      <div class="qa-card" onclick="toggleQA(this)">
+        <div class="qa-head">
+          <div class="qa-q">Can we use real patient heart sounds, or do we need to synthesise them?</div>
+          <span class="qa-status status-open">Open question</span>
+          <svg class="qa-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+        <div class="qa-body"><div class="qa-inner">
+          <p>Real patient recordings require IRB (Institutional Review Board) approval and patient consent — complex and slow. Littmann Learning uses real patient sounds via their clinical partner eMurmur who obtained those consents over years. For us, synthesised or commercially licensed audio is the practical path to launch.</p>
+          <div class="qa-open-note">Open question: Research commercially licensed clinical audio libraries (e.g. 3M Sound Library, Thinklabs). Estimated cost: $2,000–8,000 for a perpetual licence.</div>
+        </div></div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ACCESS MECHANISM -->
+  <section class="section" id="access">
+    <div class="section-eyebrow">
+      <span class="tag tag-green">Access model</span>
+      <h2>How buyers get access — customers only</h2>
+    </div>
+
+    <div class="access-grid">
+      <div class="access-card">
+        <div class="access-step">Option 01</div>
+        <div class="access-title">QR code in the box</div>
+        <div class="access-desc">Every stethoscope box includes a printed card with a unique QR code. Buyer scans it, lands on a GG-branded redemption page, enters their Amazon order number to verify purchase, and unlocks the app. Cost to implement: near zero. Easy to counterfeit.</div>
+      </div>
+      <div class="access-card">
+        <div class="access-step">Option 02</div>
+        <div class="access-title">Serial number unlock</div>
+        <div class="access-desc">Each unit gets a unique serial number on the box. App has an "unlock with serial" screen. Only buyers who open the physical box can unlock premium. This was Littmann's original model before they abandoned it. Harder to share, still not foolproof.</div>
+      </div>
+      <div class="access-card">
+        <div class="access-step">Option 03</div>
+        <div class="access-title">Amazon order verification API</div>
+        <div class="access-desc">Use Amazon's SP-API "Get Order" endpoint — buyer enters their order number and email. System calls the API to verify the order contains a GG stethoscope ASIN. If confirmed, premium unlocks. Requires Amazon SP-API credentials and developer setup. Most robust.</div>
+      </div>
+      <div class="access-card">
+        <div class="access-step">Open question</div>
+        <div class="access-title">What about other retailers?</div>
+        <div class="access-desc">If we sell on Walmart, Target, or our own site, the Amazon order verification doesn't apply. Need a unified redemption system. Options: universal serial number system, or retailer-specific QR codes. To be scoped with IT/ops.</div>
+      </div>
+
+      <div class="access-best">
+        <div class="access-best-label">Recommended approach</div>
+        <div class="access-best-title">QR + order number verification (hybrid)</div>
+        <div class="access-best-desc">Print a QR code on a card inside the box. The QR leads to a lightweight web redemption page (not the app store). Buyer enters their Amazon order number. We verify against SP-API. On success, they receive a one-time unlock code via email that activates the app. Email also starts the post-purchase nurture sequence — the CRM benefit we can't get any other way on Amazon.</div>
+        <div class="access-flow">
+          <div class="flow-step">Buy stethoscope</div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-step">Open box, scan QR</div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-step">Enter order number</div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-step">Email unlock code</div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-step">App unlocked ✓</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DEMO CTA -->
+  <section class="demo-cta">
+    <div class="hero-eyebrow" style="justify-content:center;">Next step</div>
+    <h2>See it working</h2>
+    <p>The live demo has all four screens — home, sound library with real animated waveforms, clinical quiz, and progress tracker. Takes 3 minutes to walk through.</p>
+    <div class="cta-row">
+      <a href="gg-listen-app.html" class="btn-primary">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        Launch the demo app
+      </a>
+      <a href="#why" class="btn-secondary">Back to the case</a>
+    </div>
+  </section>
+
+</main>
+
+<script>
+function toggleQA(card) {
+  card.classList.toggle('open');
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,1993 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>GG Listen — Auscultation Trainer</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #F7F5F0;
+  --bg2: #EDEAE3;
+  --bg3: #E3DFD7;
+  --surface: #FFFFFF;
+  --navy: #1A2332;
+  --navy2: #243044;
+  --teal: #00897B;
+  --teal-light: #E0F2F1;
+  --teal-mid: #B2DFDB;
+  --amber: #F57C00;
+  --amber-light: #FFF3E0;
+  --red: #C62828;
+  --red-light: #FFEBEE;
+  --green: #2E7D32;
+  --green-light: #E8F5E9;
+  --text: #1A2332;
+  --text2: #4A5568;
+  --text3: #8896A5;
+  --border: #DDD9D0;
+  --r: 16px;
+  --rs: 10px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+body {
+  font-family: 'Sora', sans-serif;
+  background: #2A2A2A;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 20px;
+}
+
+/* PHONE SHELL */
+.phone {
+  width: 390px;
+  height: 844px;
+  background: var(--navy);
+  border-radius: 50px;
+  position: relative;
+  overflow: hidden;
+  box-shadow:
+    0 0 0 10px #1A1A1A,
+    0 0 0 11px #333,
+    0 60px 120px rgba(0,0,0,0.6);
+  flex-shrink: 0;
+}
+
+/* STATUS BAR */
+.status-bar {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 50px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding: 0 28px 8px;
+  z-index: 50;
+  background: transparent;
+}
+
+.status-time {
+  font-family: 'Space Mono', monospace;
+  font-size: 15px;
+  font-weight: 700;
+  color: white;
+}
+
+.status-icons {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.status-icons svg { width: 16px; height: 16px; }
+
+/* NOTCH */
+.notch {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 130px;
+  height: 34px;
+  background: var(--navy);
+  border-radius: 0 0 22px 22px;
+  z-index: 60;
+}
+
+/* SCREEN */
+.screen {
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  overflow: hidden;
+}
+
+/* VIEWS — all stack, JS shows/hides */
+.view {
+  position: absolute;
+  inset: 0;
+  display: none;
+  flex-direction: column;
+  background: var(--bg);
+  overflow: hidden;
+}
+.view.active { display: flex; }
+
+/* ── SPLASH ── */
+#view-splash {
+  background: var(--navy);
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+}
+
+.splash-logo {
+  width: 80px; height: 80px;
+  background: var(--teal);
+  border-radius: 24px;
+  display: flex; align-items: center; justify-content: center;
+  margin-bottom: 20px;
+  animation: popIn 0.5s cubic-bezier(0.34,1.56,0.64,1) both;
+}
+
+.splash-logo svg { width: 44px; height: 44px; }
+
+.splash-brand {
+  font-size: 28px;
+  font-weight: 700;
+  color: white;
+  letter-spacing: -0.03em;
+  animation: fadeUp 0.5s 0.2s ease both;
+}
+
+.splash-sub {
+  font-size: 13px;
+  color: rgba(255,255,255,0.45);
+  margin-top: 6px;
+  letter-spacing: 0.04em;
+  animation: fadeUp 0.5s 0.3s ease both;
+}
+
+.splash-badge {
+  margin-top: 12px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: var(--teal);
+  background: rgba(0,137,123,0.15);
+  border: 1px solid rgba(0,137,123,0.3);
+  padding: 4px 14px;
+  border-radius: 99px;
+  animation: fadeUp 0.5s 0.35s ease both;
+}
+
+.splash-actions {
+  position: absolute;
+  bottom: 60px;
+  left: 28px; right: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  animation: fadeUp 0.5s 0.45s ease both;
+}
+
+/* ── BUTTONS ── */
+.btn {
+  width: 100%;
+  padding: 15px;
+  border-radius: var(--r);
+  font-family: 'Sora', sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  border: none;
+  cursor: pointer;
+  transition: transform 0.1s, opacity 0.1s;
+  letter-spacing: -0.01em;
+}
+.btn:active { transform: scale(0.97); opacity: 0.9; }
+
+.btn-teal { background: var(--teal); color: white; }
+.btn-outline { background: transparent; color: rgba(255,255,255,0.6); border: 1px solid rgba(255,255,255,0.15); }
+
+/* ── TOP BAR ── */
+.top-bar {
+  padding: 58px 24px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+  background: var(--bg);
+}
+
+.top-bar-title {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: -0.03em;
+}
+
+.top-bar-sub {
+  font-size: 13px;
+  color: var(--text3);
+  margin-top: 1px;
+}
+
+.back-btn {
+  width: 36px; height: 36px;
+  border-radius: 10px;
+  background: var(--bg2);
+  border: none;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+
+.back-btn svg { width: 18px; height: 18px; }
+
+/* ── SCROLL BODY ── */
+.scroll-body {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 0 20px 20px;
+  -webkit-overflow-scrolling: touch;
+}
+.scroll-body::-webkit-scrollbar { display: none; }
+
+/* ── HOME ── */
+.home-greeting {
+  padding: 58px 24px 8px;
+  flex-shrink: 0;
+  background: var(--navy);
+}
+
+.greeting-label {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: rgba(255,255,255,0.4);
+  text-transform: uppercase;
+}
+
+.greeting-name {
+  font-size: 26px;
+  font-weight: 700;
+  color: white;
+  letter-spacing: -0.03em;
+  margin-top: 2px;
+}
+
+.greeting-tag {
+  font-size: 12px;
+  color: var(--teal);
+  margin-top: 4px;
+  font-weight: 500;
+}
+
+/* STREAK CARD */
+.streak-card {
+  margin: 16px 20px 0;
+  background: var(--teal);
+  border-radius: 20px;
+  padding: 18px 20px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-shrink: 0;
+}
+
+.streak-icon {
+  font-size: 32px;
+  line-height: 1;
+}
+
+.streak-info { flex: 1; }
+
+.streak-val {
+  font-family: 'Space Mono', monospace;
+  font-size: 28px;
+  font-weight: 700;
+  color: white;
+  letter-spacing: -0.04em;
+}
+
+.streak-label {
+  font-size: 12px;
+  color: rgba(255,255,255,0.7);
+  margin-top: 1px;
+}
+
+.streak-progress {
+  width: 48px; height: 48px;
+  position: relative;
+}
+
+.streak-progress svg { transform: rotate(-90deg); }
+
+/* HOME SCROLL */
+.home-scroll {
+  flex: 1;
+  background: var(--bg);
+  border-radius: 28px 28px 0 0;
+  margin-top: 16px;
+  overflow-y: auto;
+  padding: 20px;
+  -webkit-overflow-scrolling: touch;
+}
+.home-scroll::-webkit-scrollbar { display: none; }
+
+.section-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text3);
+  margin-bottom: 12px;
+}
+
+/* MODULE CARDS */
+.module-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 24px; }
+
+.module-card {
+  background: var(--surface);
+  border-radius: var(--r);
+  padding: 16px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  cursor: pointer;
+  border: 1px solid var(--border);
+  transition: transform 0.15s, box-shadow 0.15s;
+  active-transform: scale(0.98);
+}
+
+.module-card:active { transform: scale(0.98); }
+
+.module-icon {
+  width: 48px; height: 48px;
+  border-radius: 14px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px;
+  flex-shrink: 0;
+}
+
+.icon-heart { background: #FDE8E8; }
+.icon-lung  { background: #E8F4FD; }
+.icon-bp    { background: #FFF3E0; }
+.icon-quiz  { background: #E8F5E9; }
+
+.module-info { flex: 1; min-width: 0; }
+
+.module-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.module-meta {
+  font-size: 12px;
+  color: var(--text3);
+  margin-top: 2px;
+}
+
+.module-progress-wrap {
+  height: 3px;
+  background: var(--bg2);
+  border-radius: 99px;
+  margin-top: 8px;
+  overflow: hidden;
+}
+
+.module-progress-fill {
+  height: 100%;
+  border-radius: 99px;
+  background: var(--teal);
+  transition: width 0.6s ease;
+}
+
+.module-arrow {
+  color: var(--text3);
+  flex-shrink: 0;
+}
+
+/* QUICK STAT ROW */
+.stat-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+
+.stat-pill {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 14px 12px;
+  text-align: center;
+}
+
+.stat-pill-val {
+  font-family: 'Space Mono', monospace;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: -0.03em;
+}
+
+.stat-pill-val.teal { color: var(--teal); }
+.stat-pill-val.amber { color: var(--amber); }
+
+.stat-pill-label {
+  font-size: 10px;
+  color: var(--text3);
+  margin-top: 3px;
+  font-weight: 500;
+}
+
+/* ── SOUND LIBRARY ── */
+.filter-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  flex-shrink: 0;
+  padding: 0 20px 12px;
+}
+.filter-row::-webkit-scrollbar { display: none; }
+
+.filter-pill {
+  padding: 6px 14px;
+  border-radius: 99px;
+  font-size: 12px;
+  font-weight: 600;
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  color: var(--text2);
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: all 0.15s;
+}
+
+.filter-pill.active {
+  background: var(--navy);
+  color: white;
+  border-color: var(--navy);
+}
+
+/* SOUND ITEMS */
+.sound-list { display: flex; flex-direction: column; gap: 8px; }
+
+.sound-row {
+  background: var(--surface);
+  border-radius: var(--r);
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  cursor: pointer;
+  border: 1.5px solid transparent;
+  transition: all 0.15s;
+  position: relative;
+}
+
+.sound-row:active { transform: scale(0.98); }
+.sound-row.playing { border-color: var(--teal); background: var(--teal-light); }
+
+.play-circle {
+  width: 40px; height: 40px;
+  border-radius: 50%;
+  background: var(--bg2);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  transition: background 0.2s;
+}
+
+.sound-row.playing .play-circle { background: var(--teal); }
+.sound-row.playing .play-circle svg { color: white; }
+
+.play-circle svg { width: 16px; height: 16px; color: var(--text2); }
+
+.sound-text { flex: 1; min-width: 0; }
+
+.sound-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.sound-desc {
+  font-size: 11px;
+  color: var(--text3);
+  margin-top: 2px;
+}
+
+.sound-tag {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 99px;
+  flex-shrink: 0;
+}
+
+.tag-normal { background: var(--green-light); color: var(--green); }
+.tag-abnormal { background: var(--red-light); color: var(--red); }
+
+/* PLAYER BAR */
+.player-bar {
+  background: var(--navy);
+  padding: 14px 20px 18px;
+  flex-shrink: 0;
+}
+
+.player-now {
+  font-size: 12px;
+  color: rgba(255,255,255,0.5);
+  margin-bottom: 4px;
+}
+
+.player-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: white;
+  margin-bottom: 10px;
+}
+
+/* WAVEFORM */
+.waveform {
+  display: flex;
+  align-items: center;
+  gap: 2.5px;
+  height: 40px;
+  margin-bottom: 8px;
+}
+
+.wv-bar {
+  flex: 1;
+  border-radius: 3px;
+  background: rgba(255,255,255,0.15);
+  transition: height 0.08s ease;
+  min-height: 3px;
+}
+
+.wv-bar.lit { background: var(--teal); }
+
+.player-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+}
+
+.ctrl-btn {
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.08);
+  border: none;
+  color: rgba(255,255,255,0.6);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+}
+
+.ctrl-btn svg { width: 16px; height: 16px; }
+
+.ctrl-play {
+  width: 48px; height: 48px;
+  border-radius: 50%;
+  background: var(--teal);
+  border: none;
+  color: white;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  transition: transform 0.1s;
+}
+
+.ctrl-play:active { transform: scale(0.93); }
+.ctrl-play svg { width: 20px; height: 20px; }
+
+/* ── QUIZ ── */
+.quiz-header {
+  padding: 58px 24px 16px;
+  background: var(--navy);
+  flex-shrink: 0;
+}
+
+.quiz-level-badge {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--teal);
+  background: rgba(0,137,123,0.2);
+  padding: 4px 12px;
+  border-radius: 99px;
+  margin-bottom: 10px;
+}
+
+.quiz-q-num {
+  font-size: 12px;
+  color: rgba(255,255,255,0.4);
+  margin-bottom: 8px;
+}
+
+.quiz-question {
+  font-size: 16px;
+  font-weight: 600;
+  color: white;
+  line-height: 1.45;
+}
+
+.quiz-progress-track {
+  height: 3px;
+  background: rgba(255,255,255,0.1);
+  border-radius: 99px;
+  margin-top: 16px;
+  overflow: hidden;
+}
+
+.quiz-progress-fill {
+  height: 100%;
+  background: var(--teal);
+  border-radius: 99px;
+  transition: width 0.4s ease;
+}
+
+.quiz-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px;
+  -webkit-overflow-scrolling: touch;
+}
+.quiz-body::-webkit-scrollbar { display: none; }
+
+/* SOUND PREVIEW IN QUIZ */
+.quiz-sound-preview {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 14px 16px;
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  cursor: pointer;
+}
+
+.preview-play {
+  width: 44px; height: 44px;
+  border-radius: 50%;
+  background: var(--teal-light);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+
+.preview-waveform {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 28px;
+}
+
+.pvw-bar {
+  flex: 1;
+  border-radius: 2px;
+  background: var(--teal-mid);
+  transition: height 0.08s;
+  min-height: 2px;
+}
+
+.pvw-bar.lit { background: var(--teal); }
+
+/* ANSWER OPTIONS */
+.answer-grid { display: flex; flex-direction: column; gap: 10px; }
+
+.answer-opt {
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: var(--r);
+  padding: 16px 18px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text);
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.15s;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.answer-opt:active { transform: scale(0.98); }
+
+.opt-letter {
+  width: 28px; height: 28px;
+  border-radius: 8px;
+  background: var(--bg2);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text3);
+  flex-shrink: 0;
+  transition: all 0.15s;
+}
+
+.answer-opt.correct { border-color: var(--green); background: var(--green-light); }
+.answer-opt.correct .opt-letter { background: var(--green); color: white; }
+.answer-opt.wrong { border-color: var(--red); background: var(--red-light); }
+.answer-opt.wrong .opt-letter { background: var(--red); color: white; }
+.answer-opt.selected-wrong { border-color: var(--red); background: var(--red-light); }
+.answer-opt.selected-wrong .opt-letter { background: var(--red); color: white; }
+.answer-opt.disabled { opacity: 0.55; cursor: default; }
+
+.answer-feedback {
+  margin-top: 16px;
+  padding: 14px 16px;
+  border-radius: var(--r);
+  font-size: 13px;
+  line-height: 1.55;
+  display: none;
+}
+
+.answer-feedback.show { display: block; }
+.answer-feedback.ok { background: var(--green-light); color: var(--green); }
+.answer-feedback.err { background: var(--red-light); color: var(--red); }
+
+.feedback-head { font-weight: 700; margin-bottom: 4px; font-size: 14px; }
+
+.next-btn-wrap { margin-top: 16px; }
+
+/* ── PROGRESS ── */
+.progress-hero {
+  padding: 58px 24px 20px;
+  background: var(--navy);
+  flex-shrink: 0;
+}
+
+.prog-score-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 16px;
+  margin-top: 12px;
+}
+
+.prog-score-val {
+  font-family: 'Space Mono', monospace;
+  font-size: 52px;
+  font-weight: 700;
+  color: white;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+
+.prog-score-pct {
+  font-size: 18px;
+  color: rgba(255,255,255,0.4);
+  margin-bottom: 8px;
+}
+
+.prog-label {
+  font-size: 13px;
+  color: rgba(255,255,255,0.5);
+  margin-top: 6px;
+}
+
+.prog-scroll {
+  flex: 1;
+  background: var(--bg);
+  border-radius: 28px 28px 0 0;
+  margin-top: 0;
+  overflow-y: auto;
+  padding: 24px 20px;
+  -webkit-overflow-scrolling: touch;
+}
+.prog-scroll::-webkit-scrollbar { display: none; }
+
+.prog-module-row {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 16px;
+  margin-bottom: 10px;
+}
+
+.prog-module-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.prog-module-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.prog-module-pct {
+  font-family: 'Space Mono', monospace;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--teal);
+}
+
+.prog-bar-track {
+  height: 6px;
+  background: var(--bg2);
+  border-radius: 99px;
+  overflow: hidden;
+}
+
+.prog-bar-fill {
+  height: 100%;
+  border-radius: 99px;
+  background: var(--teal);
+  transition: width 1s cubic-bezier(0.34,1.1,0.64,1);
+}
+
+.prog-bar-fill.amber { background: var(--amber); }
+.prog-bar-fill.navy { background: var(--navy); }
+
+.badge-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.badge-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 16px;
+  text-align: center;
+}
+
+.badge-icon { font-size: 28px; margin-bottom: 6px; }
+
+.badge-name {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.badge-desc {
+  font-size: 11px;
+  color: var(--text3);
+  margin-top: 2px;
+}
+
+/* ── BOTTOM NAV ── */
+.bottom-nav {
+  display: flex;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  padding: 8px 0 20px;
+  flex-shrink: 0;
+  z-index: 20;
+}
+
+.nav-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  padding: 6px 4px;
+  transition: opacity 0.15s;
+}
+
+.nav-item:active { opacity: 0.7; }
+
+.nav-icon {
+  width: 24px; height: 24px;
+  display: flex; align-items: center; justify-content: center;
+}
+
+.nav-icon svg { width: 22px; height: 22px; color: var(--text3); transition: color 0.15s; }
+
+.nav-item.active .nav-icon svg { color: var(--teal); }
+
+.nav-dot {
+  width: 4px; height: 4px;
+  border-radius: 50%;
+  background: var(--teal);
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.nav-item.active .nav-dot { opacity: 1; }
+
+.nav-label {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--text3);
+  transition: color 0.15s;
+}
+
+.nav-item.active .nav-label { color: var(--teal); }
+
+/* ── DETAIL VIEW ── */
+.detail-hero {
+  height: 200px;
+  background: var(--navy2);
+  position: relative;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 20px;
+}
+
+.detail-bg-wave {
+  position: absolute;
+  inset: 0;
+  opacity: 0.08;
+  overflow: hidden;
+}
+
+.detail-tag {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 4px 12px;
+  border-radius: 99px;
+  margin-bottom: 8px;
+  width: fit-content;
+}
+
+.detail-title {
+  font-size: 22px;
+  font-weight: 700;
+  color: white;
+  letter-spacing: -0.02em;
+}
+
+.detail-meta {
+  font-size: 12px;
+  color: rgba(255,255,255,0.5);
+  margin-top: 4px;
+}
+
+.detail-back {
+  position: absolute;
+  top: 52px; left: 20px;
+  width: 36px; height: 36px;
+  border-radius: 10px;
+  background: rgba(255,255,255,0.1);
+  border: none;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  color: white;
+}
+
+/* WAVEFORM LARGE */
+.waveform-large {
+  background: var(--navy);
+  padding: 16px 20px;
+  flex-shrink: 0;
+}
+
+.wv-large {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 60px;
+}
+
+.wv-lg-bar {
+  flex: 1;
+  border-radius: 3px;
+  background: rgba(255,255,255,0.1);
+  transition: height 0.08s ease;
+  min-height: 3px;
+}
+
+.wv-lg-bar.lit { background: var(--teal); }
+
+.wv-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 12px;
+}
+
+.wv-time {
+  font-family: 'Space Mono', monospace;
+  font-size: 12px;
+  color: rgba(255,255,255,0.4);
+}
+
+.wv-play-main {
+  width: 52px; height: 52px;
+  border-radius: 50%;
+  background: var(--teal);
+  border: none;
+  color: white;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  transition: transform 0.1s;
+}
+
+.wv-play-main:active { transform: scale(0.92); }
+.wv-play-main svg { width: 22px; height: 22px; }
+
+/* INFO BLOCKS */
+.info-block {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 16px;
+  margin-bottom: 10px;
+}
+
+.info-block-title {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text3);
+  margin-bottom: 10px;
+}
+
+.info-block-text {
+  font-size: 13px;
+  color: var(--text2);
+  line-height: 1.65;
+}
+
+.key-fact-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.key-fact {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 13px;
+  color: var(--text2);
+  line-height: 1.5;
+}
+
+.fact-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--teal);
+  margin-top: 6px;
+  flex-shrink: 0;
+}
+
+/* ANIMATIONS */
+@keyframes fadeUp { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:translateY(0); } }
+@keyframes popIn { from { opacity:0; transform:scale(0.7); } to { opacity:1; transform:scale(1); } }
+@keyframes fadeIn { from { opacity:0; } to { opacity:1; } }
+
+/* TRANSITIONS */
+.view { animation: fadeIn 0.2s ease; }
+
+/* Mobile adjustments when not in phone shell */
+@media (max-width: 420px) {
+  body { padding: 0; background: var(--bg); }
+  .phone { width: 100%; height: 100vh; border-radius: 0; box-shadow: none; }
+}
+</style>
+</head>
+<body>
+
+<div class="phone">
+  <div class="notch"></div>
+
+  <!-- STATUS BAR -->
+  <div class="status-bar" id="status-bar">
+    <span class="status-time" id="status-time">9:41</span>
+    <div class="status-icons">
+      <svg viewBox="0 0 24 24" fill="white"><path d="M1 1l22 22M16.72 11.06A10.94 10.94 0 0 1 19 12.55M5 12.55a10.94 10.94 0 0 1 5.17-2.39M10.71 5.05A16 16 0 0 1 22.56 9M1.42 9a15.91 15.91 0 0 1 4.7-2.88M8.53 16.11a6 6 0 0 1 6.95 0M12 20h.01" stroke="white" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+      <svg viewBox="0 0 24 24" fill="white" width="16" height="16"><rect x="2" y="7" width="16" height="10" rx="2" fill="white"/><path d="M22 11v2" stroke="white" stroke-width="2" stroke-linecap="round"/></svg>
+    </div>
+  </div>
+
+  <div class="screen">
+
+    <!-- ══ SPLASH ══ -->
+    <div class="view active" id="view-splash">
+      <div class="splash-logo">
+        <svg viewBox="0 0 48 48" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M24 8C16 8 10 14 10 22c0 10 14 22 14 22s14-12 14-22c0-8-6-14-14-14z"/>
+          <path d="M18 22h3l2-4 3 8 2-4h3"/>
+        </svg>
+      </div>
+      <div class="splash-brand">GG Listen</div>
+      <div class="splash-sub">BY GREATER GOODS</div>
+      <div class="splash-badge">FREE · Bundled with your stethoscope</div>
+      <div class="splash-actions">
+        <button class="btn btn-teal" onclick="goTo('home')">Get started</button>
+        <button class="btn btn-outline" onclick="goTo('home')">I have an account</button>
+      </div>
+    </div>
+
+    <!-- ══ HOME ══ -->
+    <div class="view" id="view-home">
+      <div class="home-greeting">
+        <div class="greeting-label">Good morning</div>
+        <div class="greeting-name">Alex Kumar 👋</div>
+        <div class="greeting-tag">Nursing Student · 2nd Year</div>
+      </div>
+
+      <div class="streak-card">
+        <div class="streak-icon">🔥</div>
+        <div class="streak-info">
+          <div class="streak-val">7</div>
+          <div class="streak-label">Day streak — keep it up!</div>
+        </div>
+        <svg class="streak-progress" viewBox="0 0 48 48">
+          <circle cx="24" cy="24" r="20" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="4"/>
+          <circle cx="24" cy="24" r="20" fill="none" stroke="white" stroke-width="4"
+            stroke-dasharray="125.6" stroke-dashoffset="37.7" stroke-linecap="round" transform="rotate(-90 24 24)"/>
+        </svg>
+      </div>
+
+      <div class="home-scroll">
+        <div class="section-label">Your progress</div>
+        <div class="stat-row">
+          <div class="stat-pill">
+            <div class="stat-pill-val teal">24</div>
+            <div class="stat-pill-label">Sounds learnt</div>
+          </div>
+          <div class="stat-pill">
+            <div class="stat-pill-val amber">72%</div>
+            <div class="stat-pill-label">Quiz accuracy</div>
+          </div>
+          <div class="stat-pill">
+            <div class="stat-pill-val">3</div>
+            <div class="stat-pill-label">Badges earned</div>
+          </div>
+        </div>
+
+        <div class="section-label">Continue learning</div>
+        <div class="module-list">
+          <div class="module-card" onclick="goToModule('heart')">
+            <div class="module-icon icon-heart">❤️</div>
+            <div class="module-info">
+              <div class="module-name">Heart sounds</div>
+              <div class="module-meta">12 sounds · S1, S2, murmurs</div>
+              <div class="module-progress-wrap">
+                <div class="module-progress-fill" style="width:65%"></div>
+              </div>
+            </div>
+            <div class="module-arrow">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg>
+            </div>
+          </div>
+
+          <div class="module-card" onclick="goToModule('lung')">
+            <div class="module-icon icon-lung">🫁</div>
+            <div class="module-info">
+              <div class="module-name">Lung sounds</div>
+              <div class="module-meta">10 sounds · crackles, wheezes</div>
+              <div class="module-progress-wrap">
+                <div class="module-progress-fill" style="width:30%"></div>
+              </div>
+            </div>
+            <div class="module-arrow">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg>
+            </div>
+          </div>
+
+          <div class="module-card" onclick="goTo('quiz')">
+            <div class="module-icon icon-quiz">🧠</div>
+            <div class="module-info">
+              <div class="module-name">Quick quiz</div>
+              <div class="module-meta">5 questions · mixed sounds</div>
+              <div class="module-progress-wrap">
+                <div class="module-progress-fill" style="width:0%"></div>
+              </div>
+            </div>
+            <div class="module-arrow">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg>
+            </div>
+          </div>
+
+          <div class="module-card" onclick="goToModule('bp')">
+            <div class="module-icon icon-bp">🩺</div>
+            <div class="module-info">
+              <div class="module-name">BP assessment</div>
+              <div class="module-meta">Korotkoff sounds · technique</div>
+              <div class="module-progress-wrap">
+                <div class="module-progress-fill" style="width:10%"></div>
+              </div>
+            </div>
+            <div class="module-arrow">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bottom-nav">
+        <div class="nav-item active" onclick="goTo('home')">
+          <div class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></div>
+          <div class="nav-dot"></div>
+          <div class="nav-label">Home</div>
+        </div>
+        <div class="nav-item" onclick="goTo('sounds')">
+          <div class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3z"/><path d="M3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg></div>
+          <div class="nav-dot"></div>
+          <div class="nav-label">Sounds</div>
+        </div>
+        <div class="nav-item" onclick="goTo('quiz')">
+          <div class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
+          <div class="nav-dot"></div>
+          <div class="nav-label">Quiz</div>
+        </div>
+        <div class="nav-item" onclick="goTo('progress')">
+          <div class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></div>
+          <div class="nav-dot"></div>
+          <div class="nav-label">Progress</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ SOUND LIBRARY ══ -->
+    <div class="view" id="view-sounds">
+      <div class="top-bar">
+        <div>
+          <div class="top-bar-title">Sound library</div>
+          <div class="top-bar-sub">Tap any sound to listen</div>
+        </div>
+      </div>
+
+      <div class="filter-row" id="filter-row">
+        <div class="filter-pill active" onclick="filterSounds('all', this)">All</div>
+        <div class="filter-pill" onclick="filterSounds('heart', this)">Heart</div>
+        <div class="filter-pill" onclick="filterSounds('lung', this)">Lung</div>
+        <div class="filter-pill" onclick="filterSounds('normal', this)">Normal</div>
+        <div class="filter-pill" onclick="filterSounds('abnormal', this)">Abnormal</div>
+      </div>
+
+      <div class="scroll-body" style="padding-top:0;" id="sound-list-wrap">
+        <div class="sound-list" id="sound-list"></div>
+      </div>
+
+      <div class="player-bar" id="player-bar">
+        <div class="player-now">Now playing</div>
+        <div class="player-title" id="player-title">Normal sinus rhythm</div>
+        <div class="waveform" id="player-waveform"></div>
+        <div class="player-controls">
+          <button class="ctrl-btn" onclick="prevSound()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polygon points="19 20 9 12 19 4 19 20"/><line x1="5" y1="19" x2="5" y2="5"/></svg>
+          </button>
+          <button class="ctrl-play" id="ctrl-play-btn" onclick="togglePlay()">
+            <svg id="ctrl-play-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+          </button>
+          <button class="ctrl-btn" onclick="nextSound()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="bottom-nav">
+        <div class="nav-item" onclick="goTo('home')">
+          <div class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></div>
+          <div class="nav-dot"></div>
+          <div class="nav-label">Home</div>
+        </div>
+        <div class="nav-item active" onclick="goTo('sounds')">
+          <div class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3z"/><path d="M3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg></div>
+          <div class="nav-dot"></div>
+          <div class="nav-label">Sounds</div>
+        </div>
+        <div class="nav-item" onclick="goTo('quiz')">
+          <div class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
+          <div class="nav-dot"></div>
+          <div class="nav-label">Quiz</div>
+        </div>
+        <div class="nav-item" onclick="goTo('progress')">
+          <div class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></div>
+          <div class="nav-dot"></div>
+          <div class="nav-label">Progress</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ SOUND DETAIL ══ -->
+    <div class="view" id="view-detail">
+      <div class="detail-hero" id="detail-hero">
+        <button class="detail-back" onclick="goTo('sounds')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <span class="detail-tag" id="detail-tag">Heart</span>
+        <div class="detail-title" id="detail-title">Normal sinus rhythm</div>
+        <div class="detail-meta" id="detail-meta">S1 · S2 · 72 BPM</div>
+      </div>
+
+      <div class="waveform-large">
+        <div class="wv-large" id="wv-large"></div>
+        <div class="wv-controls">
+          <span class="wv-time" id="wv-time">0:00</span>
+          <button class="wv-play-main" id="wv-play-main" onclick="toggleDetailPlay()">
+            <svg id="wv-play-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polygon points="5 3 19 12 5 21 5 3" fill="white"/></svg>
+          </button>
+          <span class="wv-time" id="wv-dur">0:08</span>
+        </div>
+      </div>
+
+      <div class="scroll-body" id="detail-scroll">
+        <div class="info-block">
+          <div class="info-block-title">What you're hearing</div>
+          <div class="info-block-text" id="detail-desc">Normal sinus rhythm is the baseline you'll compare all pathological sounds against. Listen for the lub-dub pattern — S1 (mitral and tricuspid valve closure) followed by S2 (aortic and pulmonic valve closure).</div>
+        </div>
+        <div class="info-block">
+          <div class="info-block-title">Key clinical notes</div>
+          <div class="key-fact-list" id="detail-facts"></div>
+        </div>
+        <div style="margin-top: 12px;">
+          <button class="btn btn-teal" onclick="goTo('quiz')">Practice with quiz →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ QUIZ ══ -->
+    <div class="view" id="view-quiz">
+      <div class="quiz-header">
+        <div class="quiz-level-badge" id="quiz-level">Beginner</div>
+        <div class="quiz-q-num" id="quiz-qnum">Question 1 of 5</div>
+        <div class="quiz-question" id="quiz-question">Loading...</div>
+        <div class="quiz-progress-track">
+          <div class="quiz-progress-fill" id="quiz-progress" style="width:20%"></div>
+        </div>
+      </div>
+
+      <div class="quiz-body">
+        <div class="quiz-sound-preview" id="quiz-preview" onclick="toggleQuizSound()">
+          <div class="preview-play" id="preview-play-btn">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#00897B" stroke-width="2.5" stroke-linecap="round"><polygon points="5 3 19 12 5 21 5 3" fill="#00897B"/></svg>
+          </div>
+          <div class="preview-waveform" id="preview-waveform"></div>
+          <span style="font-size:12px; color:var(--text3); white-space:nowrap;">Tap to listen</span>
+        </div>
+
+        <div class="answer-grid" id="answer-grid"></div>
+
+        <div class="answer-feedback" id="answer-feedback">
+          <div class="feedback-head" id="feedback-head"></div>
+          <div id="feedback-body"></div>
+        </div>
+
+        <div class="next-btn-wrap" id="next-btn-wrap" style="display:none">
+          <button class="btn btn-teal" id="next-btn" onclick="nextQuestion()">Next question →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ PROGRESS ══ -->
+    <div class="view" id="view-progress">
+      <div class="progress-hero">
+        <div class="top-bar-title" style="color:white; padding:0; font-size:22px;">My progress</div>
+        <div class="prog-score-row">
+          <div class="prog-score-val">72</div>
+          <div class="prog-score-pct">%</div>
+        </div>
+        <div class="prog-label">Overall quiz accuracy · 18 questions answered</div>
+      </div>
+
+      <div class="prog-scroll">
+        <div class="section-label">Modules</div>
+
+        <div class="prog-module-row">
+          <div class="prog-module-head">
+            <div class="prog-module-name">❤️ Heart sounds</div>
+            <div class="prog-module-pct">65%</div>
+          </div>
+          <div class="prog-bar-track"><div class="prog-bar-fill" style="width:0%" id="pb-heart"></div></div>
+        </div>
+
+        <div class="prog-module-row">
+          <div class="prog-module-head">
+            <div class="prog-module-name">🫁 Lung sounds</div>
+            <div class="prog-module-pct">30%</div>
+          </div>
+          <div class="prog-bar-track"><div class="prog-bar-fill amber" style="width:0%" id="pb-lung"></div></div>
+        </div>
+
+        <div class="prog-module-row">
+          <div class="prog-module-head">
+            <div class="prog-module-name">🩺 BP assessment</div>
+            <div class="prog-module-pct">10%</div>
+          </div>
+          <div class="prog-bar-track"><div class="prog-bar-fill navy" style="width:0%" id="pb-bp"></div></div>
+        </div>
+
+        <div class="section-label" style="margin-top:20px;">Badges earned</div>
+        <div class="badge-row">
+          <div class="badge-card">
+            <div class="badge-icon">🏅</div>
+            <div class="badge-name">First listen</div>
+            <div class="badge-desc">Played your first sound</div>
+          </div>
+          <div class="badge-card">
+            <div class="badge-icon">🔥</div>
+            <div class="badge-name">On a streak</div>
+            <div class="badge-desc">7 days in a row</div>
+          </div>
+          <div class="badge-card">
+            <div class="badge-icon">🧠</div>
+            <div class="badge-name">Quiz starter</div>
+            <div class="badge-desc">Completed first quiz</div>
+          </div>
+          <div class="badge-card" style="opacity:0.4;">
+            <div class="badge-icon">🎓</div>
+            <div class="badge-name">Heart expert</div>
+            <div class="badge-desc">100% heart module</div>
+          </div>
+        </div>
+
+        <div style="margin-top:20px; padding:16px; background:var(--teal-light); border-radius:var(--r); border:1px solid var(--teal-mid);">
+          <div style="font-size:13px; font-weight:600; color:var(--teal); margin-bottom:4px;">Bundled free with your GG stethoscope</div>
+          <div style="font-size:12px; color:var(--text2); line-height:1.6;">Full access to all 30+ sounds and quizzes. No subscription needed — ever.</div>
+        </div>
+      </div>
+
+      <div class="bottom-nav">
+        <div class="nav-item" onclick="goTo('home')">
+          <div class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></div>
+          <div class="nav-dot"></div>
+          <div class="nav-label">Home</div>
+        </div>
+        <div class="nav-item" onclick="goTo('sounds')">
+          <div class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3z"/><path d="M3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg></div>
+          <div class="nav-dot"></div>
+          <div class="nav-label">Sounds</div>
+        </div>
+        <div class="nav-item" onclick="goTo('quiz')">
+          <div class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
+          <div class="nav-dot"></div>
+          <div class="nav-label">Quiz</div>
+        </div>
+        <div class="nav-item active" onclick="goTo('progress')">
+          <div class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></div>
+          <div class="nav-dot"></div>
+          <div class="nav-label">Progress</div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /screen -->
+</div><!-- /phone -->
+
+<script>
+// ═══════════════════════════════════════
+// DATA
+// ═══════════════════════════════════════
+const SOUNDS = [
+  { id:'s1', name:'Normal sinus rhythm', category:'heart', type:'normal', meta:'S1 · S2 · 72 BPM',
+    desc:'Normal sinus rhythm is your baseline. Listen for the lub-dub — S1 (mitral + tricuspid closure) then S2 (aortic + pulmonic closure). Regular rhythm, no extra sounds.',
+    facts:['Rate: 60–100 BPM','Regular R-R interval on auscultation','Heard best at the apex (5th ICS, MCL)','No murmurs or extra heart sounds'],
+    waveShape:'sinus', color:'#00897B' },
+
+  { id:'s2', name:'Mitral stenosis', category:'heart', type:'abnormal', meta:'Opening snap · diastolic rumble',
+    desc:'Classic mitral stenosis presents with a loud S1, an opening snap shortly after S2, followed by a low-pitched diastolic rumble at the apex. Think of it as the valve snapping open then struggling to let blood through.',
+    facts:['Loud S1 — stiff valve closing forcefully','Opening snap: high-pitched, follows S2','Low rumble heard best in left lateral position','Most common cause: rheumatic fever'],
+    waveShape:'mitral', color:'#C62828' },
+
+  { id:'s3', name:'Aortic stenosis', category:'heart', type:'abnormal', meta:'Systolic crescendo-decrescendo',
+    desc:'Harsh, rough systolic murmur that peaks in mid-systole (crescendo-decrescendo). Radiates to the carotids. The murmur of aortic stenosis is one of the most common findings in elderly patients.',
+    facts:['Harsh crescendo-decrescendo murmur','Best heard at right 2nd intercostal space','Radiates to the neck/carotids','Triad: syncope, angina, dyspnoea on exertion'],
+    waveShape:'aortic', color:'#C62828' },
+
+  { id:'s4', name:'S3 gallop', category:'heart', type:'abnormal', meta:'Early diastolic · heart failure',
+    desc:'A low-pitched extra sound shortly after S2, heard best with the bell of the stethoscope at the apex. The rhythm sounds like "Kentucky" (S1-S2-S3). Pathological in adults over 40 — often indicates heart failure.',
+    facts:['Heard with the bell, not diaphragm','Sounds like "Kentucky" (lub-dub-duh)','Caused by rapid ventricular filling','May be normal in children and young adults'],
+    waveShape:'gallop', color:'#F57C00' },
+
+  { id:'s5', name:'Clear lung fields', category:'lung', type:'normal', meta:'Bilateral vesicular sounds',
+    desc:'Normal vesicular breath sounds are soft and low-pitched, heard throughout inspiration and the first third of expiration. Think of rustling leaves — gentle and continuous throughout the lung fields.',
+    facts:['Inspiration longer than expiration','Heard at all lung bases','Soft, low-pitched quality','No crackles, wheezes or rubs'],
+    waveShape:'lung-normal', color:'#1565C0' },
+
+  { id:'s6', name:'Crackles (fine)', category:'lung', type:'abnormal', meta:'Fine inspiratory · pulmonary oedema',
+    desc:'Fine crackles are brief, discontinuous, high-pitched sounds heard during inspiration. Like the sound of pulling apart velcro. Common in pulmonary oedema, pneumonia, and fibrosis — they don\'t clear with coughing.',
+    facts:['Heard during late inspiration','High-pitched, brief discontinuous sounds','Don\'t clear with coughing','Common in pulmonary oedema, fibrosis'],
+    waveShape:'crackles', color:'#C62828' },
+
+  { id:'s7', name:'Wheeze', category:'lung', type:'abnormal', meta:'High-pitched · airflow obstruction',
+    desc:'Wheezes are continuous, high-pitched musical sounds caused by narrowed airways. Heard mainly during expiration but can be inspiratory too. Classic in asthma, COPD, and bronchospasm.',
+    facts:['Continuous, musical sound','Mostly expiratory but can be biphasic','Caused by airway narrowing','Classic presentation in asthma + COPD'],
+    waveShape:'wheeze', color:'#F57C00' },
+
+  { id:'s8', name:'Pleural friction rub', category:'lung', type:'abnormal', meta:'Creaking · pleuritis',
+    desc:'A harsh, grating sound heard during both inspiration and expiration, like leather rubbing on leather. Caused by inflamed pleural surfaces rubbing together. A key sign of pleuritis.',
+    facts:['Heard in both phases of breathing','Grating, creaking quality — like leather','Caused by pleural inflammation','Disappears when breath is held — useful clue'],
+    waveShape:'rub', color:'#6A1B9A' },
+];
+
+const QUIZ_QS = [
+  { soundId:'s2', question:'You hear a loud S1, a high-pitched snap after S2, then a low rumbling sound at the apex. What is the most likely diagnosis?',
+    options:['Aortic stenosis','Mitral stenosis','S3 gallop','Pleural friction rub'], correct:1,
+    feedback:'Correct! The triad of loud S1, opening snap, and diastolic rumble is classic mitral stenosis — most often caused by rheumatic fever.',
+    wrongFeedback:'Not quite. The opening snap + diastolic rumble at the apex points to mitral stenosis, not this answer.' },
+
+  { soundId:'s3', question:'A 72-year-old patient has a harsh, grade 3/6 systolic murmur at the right upper sternal border that radiates to the neck. He has had two syncopal episodes. Most likely cause?',
+    options:['Mitral regurgitation','Hypertrophic cardiomyopathy','Aortic stenosis','Ventricular septal defect'], correct:2,
+    feedback:'Correct! Aortic stenosis: harsh crescendo-decrescendo murmur at RUSB, radiates to carotids, and the classic triad includes syncope, angina, and exertional dyspnoea.',
+    wrongFeedback:'Incorrect. The location (RUSB), radiation to carotids, and syncopal history strongly indicate aortic stenosis.' },
+
+  { soundId:'s6', question:'You auscultate the bases and hear brief, high-pitched sounds during late inspiration that do NOT clear with coughing. What are these sounds?',
+    options:['Coarse crackles','Wheeze','Pleural friction rub','Fine crackles'], correct:3,
+    feedback:'Correct! Fine crackles in late inspiration that don\'t clear with coughing suggest fluid in the alveoli — classic in pulmonary oedema or fibrosis.',
+    wrongFeedback:'Not right. Brief, late-inspiratory sounds that don\'t clear with coughing are fine crackles, commonly heard in pulmonary oedema.' },
+
+  { soundId:'s4', question:'Listening with the bell at the apex of a 55-year-old with known heart failure, you hear a faint sound just after S2. The rhythm sounds like "Kentucky." What is this?',
+    options:['S4 gallop','Opening snap','S3 gallop','Aortic regurgitation'], correct:2,
+    feedback:'Correct! An S3 gallop in a patient over 40 with heart failure is a significant finding. "Kentucky" (lub-dub-duh) is the classic mnemonic for S3 timing.',
+    wrongFeedback:'Incorrect. The "Kentucky" rhythm (sound after S2) in an adult with heart failure = S3 gallop. S4 would come just before S1 ("Tennessee").' },
+
+  { soundId:'s7', question:'A 28-year-old with known asthma presents breathless. On auscultation you hear high-pitched, musical, continuous sounds mainly during expiration. What are you hearing?',
+    options:['Fine crackles','Stridor','Wheeze','Rhonchi'], correct:2,
+    feedback:'Correct! Expiratory wheeze in a young asthmatic = bronchospasm causing airway narrowing. The continuous, musical quality distinguishes it from crackles.',
+    wrongFeedback:'Incorrect. Continuous, musical, expiratory sounds in an asthmatic are wheeze — caused by turbulent airflow through narrowed airways.' },
+];
+
+// ═══════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════
+let currentView = 'splash';
+let currentSoundIndex = 0;
+let isPlaying = false;
+let waveInterval = null;
+let detailPlaying = false;
+let detailInterval = null;
+let quizIndex = 0;
+let quizAnswered = false;
+let quizSoundPlaying = false;
+let quizWaveInterval = null;
+let currentFilter = 'all';
+let detailWaveInterval = null;
+let wvTimeInterval = null;
+let wvSeconds = 0;
+let currentDetailSound = null;
+
+// ═══════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════
+function goTo(viewName) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById('view-' + viewName).classList.add('active');
+  currentView = viewName;
+
+  // Status bar color
+  const dark = ['splash','sounds'].includes(viewName);
+  document.querySelectorAll('.status-time, .status-icons svg').forEach(el => {
+    el.style.color = 'white';
+  });
+
+  if (viewName === 'sounds') {
+    renderSoundList();
+    buildPlayerWaveform();
+  }
+  if (viewName === 'quiz') {
+    quizIndex = 0;
+    quizAnswered = false;
+    renderQuiz();
+    buildPreviewWaveform();
+  }
+  if (viewName === 'progress') {
+    setTimeout(() => {
+      document.getElementById('pb-heart').style.width = '65%';
+      document.getElementById('pb-lung').style.width = '30%';
+      document.getElementById('pb-bp').style.width = '10%';
+    }, 100);
+  }
+}
+
+function goToModule(mod) {
+  currentFilter = mod === 'heart' ? 'heart' : mod === 'lung' ? 'lung' : 'all';
+  goTo('sounds');
+  // Update filter pills after render
+  setTimeout(() => {
+    document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
+    const map = { heart:'Heart', lung:'Lung', bp:'All', all:'All' };
+    document.querySelectorAll('.filter-pill').forEach(p => {
+      if (p.textContent === (map[mod] || 'All')) p.classList.add('active');
+    });
+    filterSoundsBy(currentFilter);
+  }, 50);
+}
+
+// ═══════════════════════════════════════
+// SOUND LIBRARY
+// ═══════════════════════════════════════
+function renderSoundList() {
+  const list = document.getElementById('sound-list');
+  const filtered = currentFilter === 'all' ? SOUNDS :
+    SOUNDS.filter(s => s.category === currentFilter || s.type === currentFilter);
+
+  list.innerHTML = filtered.map((s, i) => `
+    <div class="sound-row ${i === currentSoundIndex ? 'playing' : ''}" id="row-${s.id}" onclick="selectSound('${s.id}')">
+      <div class="play-circle">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+          ${i === currentSoundIndex && isPlaying
+            ? '<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>'
+            : '<polygon points="5 3 19 12 5 21 5 3"/>'}
+        </svg>
+      </div>
+      <div class="sound-text">
+        <div class="sound-name">${s.name}</div>
+        <div class="sound-desc">${s.meta}</div>
+      </div>
+      <span class="sound-tag ${s.type === 'normal' ? 'tag-normal' : 'tag-abnormal'}">${s.type === 'normal' ? 'Normal' : 'Abnormal'}</span>
+    </div>
+  `).join('');
+}
+
+function filterSounds(cat, el) {
+  document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+  filterSoundsBy(cat);
+}
+
+function filterSoundsBy(cat) {
+  currentFilter = cat;
+  renderSoundList();
+}
+
+function selectSound(id) {
+  const idx = SOUNDS.findIndex(s => s.id === id);
+  if (idx === currentSoundIndex && isPlaying) {
+    togglePlay();
+    return;
+  }
+  currentSoundIndex = idx;
+  isPlaying = true;
+  updatePlayer();
+  renderSoundList();
+  startWaveAnim();
+}
+
+function togglePlay() {
+  isPlaying = !isPlaying;
+  if (isPlaying) startWaveAnim(); else stopWaveAnim();
+  updatePlayer();
+  renderSoundList();
+}
+
+function prevSound() {
+  currentSoundIndex = Math.max(0, currentSoundIndex - 1);
+  isPlaying = true;
+  updatePlayer();
+  renderSoundList();
+  startWaveAnim();
+}
+
+function nextSound() {
+  currentSoundIndex = Math.min(SOUNDS.length - 1, currentSoundIndex + 1);
+  isPlaying = true;
+  updatePlayer();
+  renderSoundList();
+  startWaveAnim();
+}
+
+function updatePlayer() {
+  const s = SOUNDS[currentSoundIndex];
+  document.getElementById('player-title').textContent = s.name;
+  const icon = document.getElementById('ctrl-play-icon');
+  icon.innerHTML = isPlaying
+    ? '<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>'
+    : '<polygon points="5 3 19 12 5 21 5 3" fill="white"/>';
+}
+
+function buildPlayerWaveform() {
+  const wf = document.getElementById('player-waveform');
+  wf.innerHTML = '';
+  for (let i = 0; i < 36; i++) {
+    const b = document.createElement('div');
+    b.className = 'wv-bar';
+    b.style.height = (Math.random() * 20 + 4) + 'px';
+    wf.appendChild(b);
+  }
+}
+
+function startWaveAnim() {
+  stopWaveAnim();
+  const bars = document.querySelectorAll('#player-waveform .wv-bar');
+  let t = 0;
+  waveInterval = setInterval(() => {
+    t++;
+    const s = SOUNDS[currentSoundIndex];
+    bars.forEach((bar, i) => {
+      const h = waveHeight(s.waveShape, i, bars.length, t);
+      bar.style.height = Math.round(h) + 'px';
+      bar.classList.toggle('lit', h > 14);
+    });
+  }, 80);
+}
+
+function stopWaveAnim() {
+  if (waveInterval) { clearInterval(waveInterval); waveInterval = null; }
+  document.querySelectorAll('#player-waveform .wv-bar').forEach(b => {
+    b.style.height = '4px';
+    b.classList.remove('lit');
+  });
+}
+
+function waveHeight(shape, i, total, t) {
+  const x = i / total;
+  switch(shape) {
+    case 'sinus':
+      return Math.max(2, (Math.sin((x * Math.PI * 2) + t * 0.35) + 1) * 16 + 3);
+    case 'mitral':
+      const snap = (i % 9 === 0) ? 28 : 0;
+      return snap + Math.random() * 10 + 4;
+    case 'aortic':
+      const peak = Math.max(0, 1 - Math.abs(x - 0.5) * 2.5);
+      return Math.max(2, peak * 26 * (0.7 + Math.sin(t * 0.5) * 0.3) + 3);
+    case 'gallop':
+      const beats = [0.2, 0.45, 0.65];
+      let h = 2;
+      beats.forEach(b => { const d = Math.abs(x - b); h += Math.max(0, (1 - d * 8)) * 22; });
+      return Math.min(30, h + Math.random() * 3);
+    case 'lung-normal':
+      return Math.max(2, Math.sin(x * Math.PI + t * 0.2) * 10 + 8);
+    case 'crackles':
+      return Math.random() > 0.65 ? Math.random() * 22 + 4 : 3;
+    case 'wheeze':
+      return Math.max(2, (Math.sin(x * Math.PI * 6 + t * 0.8) + 1) * 10 + 2);
+    case 'rub':
+      return Math.max(2, Math.abs(Math.sin(x * Math.PI * 4 + t * 0.4)) * 18 + 3);
+    default:
+      return Math.random() * 14 + 4;
+  }
+}
+
+// DETAIL VIEW
+function openDetail(id) {
+  const s = SOUNDS.find(x => x.id === id);
+  currentDetailSound = s;
+
+  document.getElementById('detail-title').textContent = s.name;
+  document.getElementById('detail-meta').textContent = s.meta;
+  document.getElementById('detail-desc').textContent = s.desc;
+
+  const tag = document.getElementById('detail-tag');
+  tag.textContent = s.category === 'heart' ? 'Heart' : 'Lung';
+  tag.style.background = s.type === 'normal' ? 'rgba(46,125,50,0.2)' : 'rgba(198,40,40,0.2)';
+  tag.style.color = s.type === 'normal' ? '#2E7D32' : '#C62828';
+
+  const facts = document.getElementById('detail-facts');
+  facts.innerHTML = s.facts.map(f => `
+    <div class="key-fact"><div class="fact-dot"></div><span>${f}</span></div>
+  `).join('');
+
+  buildDetailWaveform();
+  goTo('detail');
+}
+
+function buildDetailWaveform() {
+  const wf = document.getElementById('wv-large');
+  wf.innerHTML = '';
+  for (let i = 0; i < 50; i++) {
+    const b = document.createElement('div');
+    b.className = 'wv-lg-bar';
+    b.style.height = (Math.random() * 30 + 6) + 'px';
+    wf.appendChild(b);
+  }
+}
+
+function toggleDetailPlay() {
+  detailPlaying = !detailPlaying;
+  const icon = document.getElementById('wv-play-icon');
+  if (detailPlaying) {
+    icon.innerHTML = '<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>';
+    startDetailWave();
+    startDetailTimer();
+  } else {
+    icon.innerHTML = '<polygon points="5 3 19 12 5 21 5 3" fill="white"/>';
+    stopDetailWave();
+    stopDetailTimer();
+  }
+}
+
+function startDetailWave() {
+  stopDetailWave();
+  const bars = document.querySelectorAll('#wv-large .wv-lg-bar');
+  let t = 0;
+  detailInterval = setInterval(() => {
+    t++;
+    bars.forEach((bar, i) => {
+      const h = waveHeight(currentDetailSound?.waveShape || 'sinus', i, bars.length, t) * 1.5;
+      bar.style.height = Math.round(Math.min(h, 54)) + 'px';
+      bar.classList.toggle('lit', h > 20);
+    });
+  }, 80);
+}
+
+function stopDetailWave() {
+  if (detailInterval) { clearInterval(detailInterval); detailInterval = null; }
+}
+
+function startDetailTimer() {
+  wvSeconds = 0;
+  document.getElementById('wv-time').textContent = '0:00';
+  wvTimeInterval = setInterval(() => {
+    wvSeconds++;
+    const m = Math.floor(wvSeconds / 60);
+    const s = wvSeconds % 60;
+    document.getElementById('wv-time').textContent = `${m}:${s.toString().padStart(2,'0')}`;
+  }, 1000);
+}
+
+function stopDetailTimer() {
+  if (wvTimeInterval) { clearInterval(wvTimeInterval); wvTimeInterval = null; }
+}
+
+// Override sound row click to open detail
+document.addEventListener('click', function(e) {
+  const row = e.target.closest('.sound-row');
+  if (row && currentView === 'sounds') {
+    const id = row.id.replace('row-','');
+    // Double tap = detail, single = play
+    if (row._lastClick && Date.now() - row._lastClick < 400) {
+      openDetail(id);
+      row._lastClick = null;
+    } else {
+      row._lastClick = Date.now();
+      selectSound(id);
+    }
+  }
+});
+
+// ═══════════════════════════════════════
+// QUIZ
+// ═══════════════════════════════════════
+function renderQuiz() {
+  const q = QUIZ_QS[quizIndex];
+  document.getElementById('quiz-qnum').textContent = `Question ${quizIndex + 1} of ${QUIZ_QS.length}`;
+  document.getElementById('quiz-question').textContent = q.question;
+  document.getElementById('quiz-progress').style.width = ((quizIndex + 1) / QUIZ_QS.length * 100) + '%';
+  document.getElementById('quiz-level').textContent = quizIndex < 2 ? 'Beginner' : quizIndex < 4 ? 'Intermediate' : 'Advanced';
+
+  const grid = document.getElementById('answer-grid');
+  const letters = ['A','B','C','D'];
+  grid.innerHTML = q.options.map((opt, i) => `
+    <button class="answer-opt" onclick="answerQuiz(this, ${i})">
+      <span class="opt-letter">${letters[i]}</span>
+      ${opt}
+    </button>
+  `).join('');
+
+  document.getElementById('answer-feedback').className = 'answer-feedback';
+  document.getElementById('next-btn-wrap').style.display = 'none';
+  quizAnswered = false;
+
+  stopQuizWave();
+  buildPreviewWaveform();
+}
+
+function buildPreviewWaveform() {
+  const wf = document.getElementById('preview-waveform');
+  wf.innerHTML = '';
+  for (let i = 0; i < 30; i++) {
+    const b = document.createElement('div');
+    b.className = 'pvw-bar';
+    b.style.height = (Math.random() * 18 + 4) + 'px';
+    wf.appendChild(b);
+  }
+}
+
+function toggleQuizSound() {
+  quizSoundPlaying = !quizSoundPlaying;
+  const icon = document.getElementById('preview-play-btn');
+  if (quizSoundPlaying) {
+    icon.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#00897B" stroke-width="2.5" stroke-linecap="round"><rect x="6" y="4" width="4" height="16" fill="#00897B"/><rect x="14" y="4" width="4" height="16" fill="#00897B"/></svg>';
+    startQuizWave();
+  } else {
+    icon.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#00897B" stroke-width="2.5" stroke-linecap="round"><polygon points="5 3 19 12 5 21 5 3" fill="#00897B"/></svg>';
+    stopQuizWave();
+  }
+}
+
+function startQuizWave() {
+  stopQuizWave();
+  const q = QUIZ_QS[quizIndex];
+  const s = SOUNDS.find(x => x.id === q.soundId);
+  const bars = document.querySelectorAll('#preview-waveform .pvw-bar');
+  let t = 0;
+  quizWaveInterval = setInterval(() => {
+    t++;
+    bars.forEach((bar, i) => {
+      const h = waveHeight(s?.waveShape || 'sinus', i, bars.length, t);
+      bar.style.height = Math.round(h) + 'px';
+      bar.classList.toggle('lit', h > 12);
+    });
+  }, 80);
+}
+
+function stopQuizWave() {
+  if (quizWaveInterval) { clearInterval(quizWaveInterval); quizWaveInterval = null; }
+  quizSoundPlaying = false;
+  const icon = document.getElementById('preview-play-btn');
+  if (icon) icon.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#00897B" stroke-width="2.5" stroke-linecap="round"><polygon points="5 3 19 12 5 21 5 3" fill="#00897B"/></svg>';
+}
+
+function answerQuiz(el, idx) {
+  if (quizAnswered) return;
+  quizAnswered = true;
+
+  const q = QUIZ_QS[quizIndex];
+  const opts = document.querySelectorAll('.answer-opt');
+  opts.forEach(o => o.classList.add('disabled'));
+
+  const feedback = document.getElementById('answer-feedback');
+  const head = document.getElementById('feedback-head');
+  const body = document.getElementById('feedback-body');
+
+  if (idx === q.correct) {
+    el.classList.add('correct');
+    feedback.className = 'answer-feedback show ok';
+    head.textContent = 'Correct!';
+    body.textContent = q.feedback;
+  } else {
+    el.classList.add('selected-wrong');
+    opts[q.correct].classList.add('correct');
+    feedback.className = 'answer-feedback show err';
+    head.textContent = 'Not quite';
+    body.textContent = q.wrongFeedback;
+  }
+
+  stopQuizWave();
+  document.getElementById('next-btn-wrap').style.display = 'block';
+
+  const nextBtn = document.getElementById('next-btn');
+  if (quizIndex === QUIZ_QS.length - 1) {
+    nextBtn.textContent = 'See results →';
+  } else {
+    nextBtn.textContent = 'Next question →';
+  }
+}
+
+function nextQuestion() {
+  if (quizIndex < QUIZ_QS.length - 1) {
+    quizIndex++;
+    renderQuiz();
+    buildPreviewWaveform();
+    document.querySelector('.quiz-body').scrollTop = 0;
+  } else {
+    goTo('progress');
+  }
+}
+
+// ═══════════════════════════════════════
+// CLOCK
+// ═══════════════════════════════════════
+function updateClock() {
+  const now = new Date();
+  const h = now.getHours();
+  const m = now.getMinutes().toString().padStart(2,'0');
+  document.getElementById('status-time').textContent = `${h}:${m}`;
+}
+updateClock();
+setInterval(updateClock, 10000);
+
+// ═══════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════
+// Auto-transition from splash after 3s on first load
+setTimeout(() => {
+  if (currentView === 'splash') return; // User already navigated
+}, 3000);
+
+// Build initial waveforms
+buildPlayerWaveform();
+buildPreviewWaveform();
+</script>
+</body>
+</html>
